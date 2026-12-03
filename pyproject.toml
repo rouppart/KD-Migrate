@@ -1,0 +1,29 @@
+[project]
+name = "kd-migrate"
+version = "0.1.0"
+description = "Easily Migrate postgresql schemas in a declarative manner"
+readme = "README.md"
+authors = [
+    { name = "Robert Trad", email = "roberttrad@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.3,<4",
+    "results",
+]
+
+[project.scripts]
+kd-migrate = "kd_migrate:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "ty",
+]
+
+[tool.ruff]
+line-length = 100
