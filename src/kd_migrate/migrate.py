@@ -62,25 +62,25 @@ def resolve_relative_path(env_file: Path, value: str) -> Path:
     return env_file.parent / path
 
 
-def database_url(config: Config, database_name: str) -> str:
-    user = quote(config.user)
-    password = quote(config.password)
-    host = config.host
-
-    return f"postgresql://{user}:{password}@{host}/{database_name}"
+def database_url(host: str, user: str, password: str, database_name: str) -> str:
+    return f"postgresql://{quote(user)}:{quote(password)}@{host}/{quote(database_name)}"
 
 
-def execute_sql(config: Config, database_name: str, sql: str) -> None:
-    connection_url = database_url(config, database_name)
+def source_url(config: Config) -> str:
+    return database_url(config.host, config.user, config.password, config.db)
 
+
+def diff_url(config: Config) -> str:
+    return database_url(config.diffhost, config.diffuser, config.diffpassword, config.diffdb)
+
+
+def execute_sql(connection_url: str, sql: str) -> None:
     with psycopg.connect(connection_url, autocommit=True) as connection:
         connection.execute(sql)  # ty:ignore[no-matching-overload]
 
 
 def drop_all_schemas(config: Config) -> None:
-    connection_url = database_url(config, config.diffdb)
-
-    with psycopg.connect(connection_url, autocommit=True) as connection:
+    with psycopg.connect(diff_url(config), autocommit=True) as connection:
         schema_names = connection.execute(
             """
             SELECT nspname
@@ -103,7 +103,7 @@ def build_diff_database(config: Config) -> None:
         raise FileNotFoundError(f"Schema SQL file not found: {config.schema_sql}")
 
     schema_sql = load_sql_file(config.schema_sql)
-    execute_sql(config, config.diffdb, schema_sql)
+    execute_sql(diff_url(config), schema_sql)
 
 
 def load_sql_file(path: Path, seen: set[Path] | None = None) -> str:
@@ -139,8 +139,8 @@ def load_sql_file(path: Path, seen: set[Path] | None = None) -> str:
 
 
 def generate_migration_script(config: Config, keep_fk_recreations: bool) -> str:
-    source_db = results.db(database_url(config, config.db))
-    target_db = results.db(database_url(config, config.diffdb))
+    source_db = results.db(source_url(config))
+    target_db = results.db(diff_url(config))
 
     # Same steps as results' schemadiff_as_statements, but keeping the Migration
     # around so its inspected schemas can be used to filter the statements
@@ -280,7 +280,7 @@ def run(config: Config, keep_fk_recreations: bool) -> int:
     choice = ask_choice()
 
     if choice == "apply":
-        execute_sql(config, config.db, migration_script)
+        execute_sql(source_url(config), migration_script)
         print("Migration applied.")
         return 0
 

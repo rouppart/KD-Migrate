@@ -1,16 +1,37 @@
 [project]
 name = "kd-migrate"
 version = "0.1.0"
-description = "Easily Migrate postgresql schemas in a declarative manner"
+description = "Declarative PostgreSQL schema migrations: diff a live database against a schema.sql file and apply the changes"
 readme = "README.md"
 authors = [
     { name = "Robert Trad", email = "roberttrad@gmail.com" }
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
+keywords = ["postgresql", "postgres", "migration", "schema", "diff", "database"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Software Development :: Version Control",
+]
 dependencies = [
     "psycopg[binary]>=3.3,<4",
-    "results",
+    "results>=2.0.1789346060",
 ]
+
+[project.urls]
+Homepage = "https://github.com/rouppart/KD-Migrate"
+Source = "https://github.com/rouppart/KD-Migrate"
+Issues = "https://github.com/rouppart/KD-Migrate/issues"
 
 [project.scripts]
 kd-migrate = "kd_migrate:main"
